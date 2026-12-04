@@ -35,8 +35,10 @@ public class Enemy extends Entity {
         Str str= new Str();
         str.x = targetGridX;
         str.y = targetGridY;
-
-
+        if (movement.map.get(str) != null){
+            targetGridX--;
+            targetGridY--;
+        }
         int celkova_vzdalenost=  movement.zjisteniVzdalenosti(playerGridPositionX, playerGridPositionY, targetGridX, targetGridY, false);
         if (celkova_vzdalenost <= MAXmuvement && canPlay){
             targetX = targetGridX* squere_sirka + squere_sirka /2;
