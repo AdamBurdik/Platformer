@@ -1,0 +1,47 @@
+package me.adamix.platformer;
+
+import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.physics.box2d.World;
+
+import java.util.ArrayList;
+import java.util.Random;
+
+public class GameplayCore {
+    public Movement movement;
+    public World world;
+    public Camera camera;
+    public final int WORLDSIZE;
+    public Random random = new Random();
+    public ShapeRenderer shape;
+    public Hrac hrac;
+    ArrayList<Entity> listEnemyEntit;
+
+    public GameplayCore(ShapeRenderer shape,Movement movement, World world, Camera camera, int WORLDSIZE){
+     this.movement = movement;
+     this.world = world;
+     this.camera = camera;
+     this.WORLDSIZE = WORLDSIZE;
+     this.shape = shape;
+     create();
+    }
+
+    private void create(){
+        listEnemyEntit = new ArrayList<>();
+        hrac = new Hrac(shape, 500,500,50,50, world, WORLDSIZE, camera, movement);
+        enemySpawn();
+
+    }
+
+    public void doIT(){
+        hrac.doIt();
+        listEnemyEntit.forEach(Entity::doIt);
+    }
+
+    public void enemySpawn(){
+        int GridX = random.nextInt(0, WORLDSIZE);
+        int GridY = random.nextInt(0, WORLDSIZE);
+       Enemy enemy = new Enemy(shape, 500,500,50,50, world, WORLDSIZE, camera, movement, hrac);
+       listEnemyEntit.add(enemy);
+    }
+}

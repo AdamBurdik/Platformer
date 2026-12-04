@@ -6,13 +6,12 @@ import com.badlogic.gdx.physics.box2d.*;
 
 public class Killable extends CSO{
 
-    public Hrac hrac;
+    public Entity hrac;
     public BodyDef staticBodyDef;
     public Body body;
 
     public Killable(int positionX, int positionY, int vyska, int sirka, World world) {
         super(positionX, positionY, vyska, sirka, world);
-
         create();
     }
 

@@ -2,154 +2,92 @@ package me.adamix.platformer;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.*;
+import com.badlogic.gdx.math.Vector3;
+import com.badlogic.gdx.physics.box2d.World;
 
-public class Hrac {
-    public int positionX;
-    public int positionY;
-    public int vyska;
-    public int sirka;
+public class Hrac extends Entity{
 
-    public boolean isOnGround;
-    public boolean necoNaPravo;
-    public boolean necoNaLevo;
-    private SpriteBatch batch;
-    private Texture image;
-    public ShapeRenderer shape;
-    public World world;
-    BodyDef bodyDef;
-    Body body;
 
-    public Hrac(ShapeRenderer shape, int positionX, int positionY, int vyska, int sirka, World world) {
-        this.shape = shape;
-        this.vyska = vyska;
-        this.positionY = positionY;
-        this.positionX = positionX;
-        this.sirka = sirka;
 
-        this.world = world;
-        create();
+    public Hrac(ShapeRenderer shape, float positionX, float positionY, int vyska, int sirka, World world, int WORLDSIZE, Camera camera, Movement movement) {
+        super(shape, positionX, positionY, vyska, sirka, world, WORLDSIZE, camera, movement);
+        MAXmuvement = 4;
     }
+    void zmacknutiMysi(){
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            int mouseX = Gdx.input.getX();
+            int mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
+            int gridX = mouseX / squere_sirka;
+            int gridY = mouseY / squere_vyska;
+            if (!moving) {
+                pohyb(gridX, gridY);
 
-
-    public void create() {
-        batch = new SpriteBatch();
-        image = new Texture("libgdx.png");
-        bodyDef = new BodyDef();
-        bodyDef.type = BodyDef.BodyType.DynamicBody;
-        bodyDef.position.set(positionX, positionY);
-        bodyDef.fixedRotation = true;
-        body = world.createBody(bodyDef);
-
-        PolygonShape ctverec = new PolygonShape();
-        ctverec.setAsBox(sirka / 2, vyska / 2);
-
-        FixtureDef fixtureDef = new FixtureDef();
-        fixtureDef.shape = ctverec;
-        fixtureDef.density = 0.8f;
-        fixtureDef.friction = 0.4f;
-        fixtureDef.restitution = 0.0f;
-        Fixture fixture = body.createFixture(fixtureDef);
-        fixture.setUserData("Player");
-        ctverec.dispose();
-
-        detector("HracDetektorPrava", "prava");
-        detector("HracDetektorDole", "dole");
-        detector("HracDetektorLeva", "leva");
-    }
-
-    public void detector(String jmeno_detektoru, String ff){
-        PolygonShape contactDetector = new PolygonShape();
-        if (ff.equals("dole")) {
-            contactDetector.setAsBox(sirka / 2 * 0.9f, vyska * 0.02f, new Vector2(0, -vyska / 2), 0);
-        } else if (ff.equals("prava")) {
-            contactDetector.setAsBox(sirka * 0.02f, vyska / 2 * 0.9f, new Vector2(sirka / 2, 0), 0);
-        } else if (ff.equals("leva")) {
-            contactDetector.setAsBox(sirka * 0.02f, vyska / 2 * 0.9f, new Vector2(-sirka / 2, 0), 0);
-        }
-        FixtureDef sensorDef = new FixtureDef();
-        sensorDef.shape = contactDetector;
-        sensorDef.isSensor = true;
-        Fixture detectorKolizi = body.createFixture(sensorDef);
-        detectorKolizi.setUserData(jmeno_detektoru);
-        contactDetector.dispose();
-
-    }
-
-    public void gravitaceIg(){
-        Vector2 vector = body.getLinearVelocity();
-       // System.out.println("vector y je " + vector.y);
-        if (vector.y <= 0){
-            body.setGravityScale(2.5f);
-        } else if (Gdx.input.isKeyPressed(Input.Keys.SPACE)) {
-            body.setGravityScale(1f);
-        }else {
-            if (vector.y < 25 && vector.y > -5){
-                vector.y -= 25;
             }
-
-            vector.y -= 10;
-            body.setGravityScale(4f);
         }
-       // System.out.println(body.getGravityScale());
     }
 
-    public void aktualizacePozice() {
-        Vector2 vec = body.getPosition();
-        positionX = (int) vec.x;
-        positionY = (int) vec.y;
-    }
-
-    public void drawCtverec() {
-        shape.begin(ShapeRenderer.ShapeType.Filled);
-        shape.rect(positionX - sirka / 2, positionY - vyska / 2, sirka, vyska);
-        shape.end();
-    }
-
+    @Override
     public void doIt(){
         aktualizacePozice();
-        pohyb();
+        zvyrazneniCtvercu();
         drawCtverec();
-        gravitaceIg();
+        //gravitaceIg();
+        zmacknutiMysi();
+        animaceMovementu();
     }
 
-    public void pohyb() {
-        if (Gdx.input.isKeyPressed(Input.Keys.D) && !necoNaPravo) {
-                System.out.println(Gdx.graphics.getWidth());
-                System.out.println(positionY);
-                body.setLinearVelocity(+50, body.getLinearVelocity().y);
-                clampToScreen();
-                //struct.positionX+= 3;
-        } else if (Gdx.input.isKeyPressed(Input.Keys.A) && !necoNaLevo) {
-                body.setLinearVelocity(-50, body.getLinearVelocity().y);
-                //struct.positionX -= 3;
-                clampToScreen();
-
-
-        } else {
-            body.setLinearVelocity(0, body.getLinearVelocity().y);
-            clampToScreen();
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) && isOnGround) {
-            body.setLinearVelocity(body.getLinearVelocity().x, 40);
+    void zvyrazneniCtvercu(){
+        for (int i = 0; i < movement.listPoli.size(); i++) {
+            Str str = movement.listPoli.get(i);
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+            shapeRenderer.setColor(Color.BLACK);
+            shapeRenderer.rect(str.x * squere_sirka, str.y  * squere_vyska, squere_sirka , squere_vyska);
+            shapeRenderer.end();
+            if (movement.zjisteniVzdalenosti(playerGridPositionX, playerGridPositionY, str.x,  str.y, false) <= MAXmuvement && !moving){
+                shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+                shapeRenderer.setColor(0.65f, 0.35f, 0.95f, 0.35f);
+                shapeRenderer.rect(str.x * squere_sirka, str.y  * squere_vyska, squere_sirka , squere_vyska);
+                shapeRenderer.end();
+            }
         }
     }
 
-    private void clampToScreen() {
-        float minX = sirka / 2f;
-        float maxX = Gdx.graphics.getWidth() - vyska / 2f;
-        float x = body.getPosition().x;
-        float y = body.getPosition().y;
+    @Override
+    public void pohyb(int gridX, int gridY) {
+        Str str = new Str();
+        str.x = playerGridPositionX;
+        str.y = playerGridPositionY;
+        Str str1 = new Str();
+        str1.x = gridX;
+        str1.y = gridY;
 
-        if (x < minX) {
-            body.setTransform(minX, y, 0f);
-        } else if (x > maxX) {
-            body.setTransform(maxX, y, 0f);
+        if (movement.map.get(str1) != null){
+            System.out.println(movement.map.get(str1));
+            gridX --;
+            gridY--;
+            str1.x--;
+            str1.y--;
         }
+        movement.map.put(str, null);
+        Vector3 mouse = new Vector3(
+            (gridX * squere_sirka + squere_sirka /2f) ,
+            gridY * squere_vyska + squere_vyska / 2f,
+            0
+        );
+
+        movement.map.put(str1, this);
+        int celkova_vzdalenost=  movement.zjisteniVzdalenosti(playerGridPositionX, playerGridPositionY, gridX, gridY, true);
+        if (celkova_vzdalenost <= MAXmuvement && canPlay){
+            targetX = mouse.x;
+            targetY = mouse.y;
+            moving = true;
+           //canPlay = false;
+        }
+
+
     }
 
 }

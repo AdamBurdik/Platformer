@@ -5,7 +5,7 @@ import com.badlogic.gdx.physics.box2d.ContactImpulse;
 import com.badlogic.gdx.physics.box2d.ContactListener;
 import com.badlogic.gdx.physics.box2d.Manifold;
 
-public class KontrolaKolizi implements ContactListener {
+/*public class KontrolaKolizi implements ContactListener {
 
     private Hrac hrac;
     private int i = 0;
@@ -22,6 +22,7 @@ public class KontrolaKolizi implements ContactListener {
 
     @Override
     public void beginContact(Contact contact) {
+        /*
         System.out.println("dotknul se A :" + contact.getFixtureA().getUserData() + "s   B: " + contact.getFixtureB().getUserData());
         if ("HracDetektorDole".equals(contact.getFixtureA().getUserData()) || "HracDetektorDole".equals(contact.getFixtureB().getUserData() )){
             i++;
@@ -77,4 +78,6 @@ public class KontrolaKolizi implements ContactListener {
     @Override
     public void postSolve(Contact contact, ContactImpulse contactImpulse) {
     }
-}
+
+    }
+}  */

@@ -16,6 +16,7 @@ public class CSO {
     public BodyDef staticBodyDef;
     public Body body;
 
+
     public CSO(int positionX, int positionY, int vyska, int sirka, World world){
         this.vyska = vyska;
         this.positionY = positionY;

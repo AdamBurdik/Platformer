@@ -19,9 +19,10 @@ public class TileMap {
     public ArrayList<Killable> killableList = new ArrayList<>();
 
 
+
     public TileMap(World world) {
         this.world = world;
-        load();
+        //load();
     }
 
     public void load(){
@@ -44,17 +45,13 @@ public class TileMap {
             Killable kill = new Killable((int)rect.x, (int)rect.y, (int)rect.height, (int)rect.width, world);
             killableList.add(kill);
         }
-
     }
-
-
 
     public void draw(){
         for (CSO cso : objectArrayList) {
             cso.drawCSO();
         }
         for (Killable killable : killableList) {
-
             killable.drawCSO();
         }
     }
