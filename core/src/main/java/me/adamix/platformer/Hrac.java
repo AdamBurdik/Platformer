@@ -65,7 +65,7 @@ public class Hrac extends Entity{
         str1.y = gridY;
 
         if (movement.map.get(str1) != null){
-            System.out.println(movement.map.get(str1));
+            System.out.println("hjk"+movement.map.get(str1));
             gridX --;
             gridY--;
             str1.x--;

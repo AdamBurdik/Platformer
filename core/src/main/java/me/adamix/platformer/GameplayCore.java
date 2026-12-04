@@ -36,6 +36,7 @@ public class GameplayCore {
     public void doIT(){
         hrac.doIt();
         listEnemyEntit.forEach(Entity::doIt);
+
     }
 
     public void enemySpawn(){

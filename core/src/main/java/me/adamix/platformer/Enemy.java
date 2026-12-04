@@ -13,6 +13,8 @@ public class Enemy extends Entity {
         this.hrac = hrac;
         speed = 150;
         MAXmuvement = 2;
+        pohyb();
+        canPlay = true;
 
     }
     @Override
@@ -42,6 +44,7 @@ public class Enemy extends Entity {
             movement.map.put(str1, null);
             moving = true;
             movement.map.put(str, this);
+            System.out.println("idl snad ne nul"+ movement.map.get(str));
             canPlay = false;
         }else if (canPlay){
             targetX = Math.abs(MAXmuvement - targetGridX)* squere_sirka + squere_sirka /2;
